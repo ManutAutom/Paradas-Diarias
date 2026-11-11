@@ -37,6 +37,7 @@ Para uma semana nova, copie o bloco da última semana para o **fim** da lista e 
 - `num`, `label` e `days` (as datas da semana; pode ter 6 ou 7 dias, se houver programação no domingo);
 - `prog`: programadas, uma linha por OS no formato `data|frente|boletim|frota|prioridade|descrição|H.H`;
 - `sist`: preventiva sistemática, no formato `data|setor|frota|modelo|OS` (aparece no cartão da frota, em roxo, no mesmo dia da condicional);
+- `carr`: carretas (semi-reboques e reboques), no formato `data|setor|equipamento|modelo|plano` com plano `15D` ou `30D` (aba **Carretas**);
 - `np`: não programadas, no formato `frente|boletim|frota|descrição|H.H|responsável` (descrição com `A-`, `M-` ou `B-` na frente);
 - `npNota`: de quando é a lista de não programadas.
 

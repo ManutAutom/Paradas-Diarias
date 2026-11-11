@@ -12,23 +12,31 @@
   --cle:#E8A900; --cle-soft:#FFF4D1; --qz:#1F4E9A; --qz-soft:#E3ECFA;
   --ok:#1E8A4C; --ok-soft:#DDF3E6; --nok:#C2362B; --nok-soft:#FBE3E0; --late:#C46A00; --late-soft:#FDEBD6;
   --today:#16202E;
-  --hit:#C2410C; --hit-soft:#FFEADB; --cle-line:#9A6B00; --qz-line:#0F2E66; --sis:#6B4FBB; --sis-soft:#EFEAFB;
+  --hit:#C2410C; --hit-soft:#FFEADB; --car:#0F766E; --car-soft:#DDF3EF; --cle-line:#9A6B00; --qz-line:#0F2E66; --sis:#6B4FBB; --sis-soft:#EFEAFB;
   --f-display:'Nexa','Red Hat Display',system-ui,sans-serif;
   --f-body:'Nexa','Red Hat Text',system-ui,sans-serif;
   --f-mono:'Red Hat Mono',ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --hit:#FB8A4E; --hit-soft:#3A2216; --cle-line:#FFE08A; --qz-line:#B9D0FF; --sis:#A68CF2; --sis-soft:#2A2340;
+  --hit:#FB8A4E; --hit-soft:#3A2216; --car:#2DD4BF; --car-soft:#123A35; --cle-line:#FFE08A; --qz-line:#B9D0FF; --sis:#A68CF2; --sis-soft:#2A2340;
   --bg:#0F151E; --panel:#18212D; --ink:#E8EDF4; --muted:#93A0B3; --line:#2A3646;
   --cle:#F5BE2A; --cle-soft:#3A3013; --qz:#6E9BE6; --qz-soft:#1A2A45;
   --ok:#47C27A; --ok-soft:#173527; --nok:#EF6B60; --nok-soft:#3D1D1A; --late:#F0A04B; --late-soft:#3B2914; --today:#E8EDF4; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --hit:#FB8A4E; --hit-soft:#3A2216; --cle-line:#FFE08A; --qz-line:#B9D0FF; --sis:#A68CF2; --sis-soft:#2A2340;
+  --hit:#FB8A4E; --hit-soft:#3A2216; --car:#2DD4BF; --car-soft:#123A35; --cle-line:#FFE08A; --qz-line:#B9D0FF; --sis:#A68CF2; --sis-soft:#2A2340;
   --bg:#0F151E; --panel:#18212D; --ink:#E8EDF4; --muted:#93A0B3; --line:#2A3646;
   --cle:#F5BE2A; --cle-soft:#3A3013; --qz:#6E9BE6; --qz-soft:#1A2A45;
   --ok:#47C27A; --ok-soft:#173527; --nok:#EF6B60; --nok-soft:#3D1D1A; --late:#F0A04B; --late-soft:#3B2914; --today:#E8EDF4; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+.carw{display:grid;gap:12px}
+.carw .note{font-size:12px;color:var(--muted)}
+.card.car{border-left-color:var(--car)}
+.card.car .ch{background:var(--car-soft)}
+.pl{font:700 10px var(--f-mono);border-radius:4px;padding:1px 5px;border:1px solid var(--line)}
+.pl.p15{background:var(--car);color:#fff;border-color:var(--car)}
+.os li .eq{font:900 15px var(--f-display);font-variant-numeric:tabular-nums}
+.sw.car{background:var(--car)}
 .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
 .btn.ghost[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .evo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}
@@ -194,6 +202,7 @@ tr.hit td:first-child{box-shadow:inset 5px 0 0 var(--hit)}
     <div class="tabs" role="tablist" aria-label="Visão">
       <button role="tab" id="tab-prog" data-v="prog" aria-selected="true">Programadas<span class="cnt" id="cnt-prog"></span></button>
       <button role="tab" id="tab-np" data-v="np" aria-selected="false">Não programadas<span class="cnt" id="cnt-np"></span></button>
+      <button role="tab" id="tab-car" data-v="car" aria-selected="false">Carretas<span class="cnt" id="cnt-car"></span></button>
     </div>
     <label class="filt" id="filt-wrap" hidden><input type="checkbox" id="filt">Mostrar só frotas que param nesta semana</label>
   </div>
@@ -212,16 +221,18 @@ tr.hit td:first-child{box-shadow:inset 5px 0 0 var(--hit)}
 
   <div id="np" hidden></div>
 
+  <div id="car" class="carw" hidden></div>
+
   <p class="foot">Fonte: Programação Preventiva Condicional Clementina e Queiroz. Status gravado na planilha de acompanhamento. OS pendente em dia já passado aparece como Atrasada. Passe o mouse no status para ver quem marcou.</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=20261110a"></script>
-<script src="dados.js?v=20261110a"></script>
+<script src="config.js?v=20261111a"></script>
+<script src="dados.js?v=20261111a"></script>
 <script>
 const RESP = {cle:"DENER", qz:"MARCIO"};
 const UNOME = {cle:"Clementina", qz:"Queiroz"};
-let W = null, OS = [], SIS = [], NP = [], DAYS = [], SEMANA = "", view = "prog", soHit = false;
+let W = null, OS = [], SIS = [], NP = [], CAR = [], DAYS = [], SEMANA = "", view = "prog", soHit = false;
 const lines = t => (t||"").split("\n").map(l=>l.trim()).filter(Boolean);
 function pickWeek(){
   const h = (location.hash.match(/^#s(\d+)$/)||[])[1];
@@ -230,7 +241,12 @@ function pickWeek(){
   return SEMANAS.find(w=>w.days.includes(tk)) || SEMANAS.find(w=>w.days[w.days.length-1] >= tk) || SEMANAS[SEMANAS.length-1];
 }
 function loadWeek(w){
-  W = w; DAYS = w.days; SEMANA = w.label; OS = []; SIS = []; NP = [];
+  W = w; DAYS = w.days; SEMANA = w.label; OS = []; SIS = []; NP = []; CAR = [];
+  for (const u of ["cle","qz"]) for (const l of lines(w.carr && w.carr[u])) {
+    const [d,fe,eq,mod,pl] = l.split("|");
+    const doy = Math.round((new Date(d+"T12:00:00") - new Date(d.slice(0,4)+"-01-01T12:00:00"))/864e5)+1;
+    CAR.push({u,d,fe,fr:eq,mod,pl,car:true,b:"8"+(u==="cle"?"1":"2")+String(doy).padStart(3,"0")+eq.padStart(5,"0"),p:"C",ds:"PREVENTIVA CARRETA",hh:0});
+  }
   for (const u of ["cle","qz"]) for (const l of lines(w.prog[u])) {
     const [d,fe,b,fr,p,ds,hh] = l.split("|"); OS.push({u,d,fe,b,fr,p,ds,hh:+hh});
   }
@@ -285,13 +301,16 @@ function render(){
   const npl = NP.filter(o=>unit==="all"||o.u===unit), nph = npl.filter(o=>o.hit.length).length;
   document.getElementById("cnt-prog").textContent = OS.concat(SIS).filter(o=>unit==="all"||o.u===unit).length;
   const cn = document.getElementById("cnt-np"); cn.textContent = nph ? `${npl.length} · ${nph} em frotas da semana` : npl.length; cn.classList.toggle("hit", nph>0);
-  const isNP = view==="np";
-  document.getElementById("board-wrap").hidden = isNP;
-  document.getElementById("legend").hidden = isNP;
+  document.getElementById("cnt-car").textContent = CAR.filter(o=>unit==="all"||o.u===unit).length;
+  const isNP = view==="np", isCar = view==="car";
+  document.getElementById("board-wrap").hidden = isNP || isCar;
+  document.getElementById("legend").hidden = isNP || isCar;
   document.getElementById("np").hidden = !isNP;
+  document.getElementById("car").hidden = !isCar;
   document.getElementById("filt-wrap").hidden = !isNP;
-  document.getElementById("pdf-btn").hidden = isNP;
+  document.getElementById("pdf-btn").hidden = isNP || isCar;
   if (isNP) return renderNP();
+  if (isCar) return renderCar();
   renderProg();
 }
 function renderNP(){
@@ -323,6 +342,44 @@ function renderNP(){
       <div class="tbl"><table><thead><tr><th>Parada na semana</th><th>Frota</th><th>Frente</th><th>Boletim</th><th>Prior.</th><th>Descrição</th><th>H.H</th><th>Responsável</th></tr></thead>
       <tbody>${body || `<tr><td colspan="8" class="note">${soHit?'Nenhuma não programada em frota que para nesta semana.':'Sem não programadas registradas para esta semana.'}</td></tr>`}</tbody></table></div></section>`;
   }).join('<div class="sec-sep"></div>');
+}
+function renderCar(){
+  const list = CAR.filter(o=>unit==="all"||o.u===unit);
+  const ex = list.filter(o=>status[o.b]==="ex").length, nx = list.filter(o=>status[o.b]==="nx").length, late = list.filter(o=>stOf(o)==="late").length;
+  const p15 = list.filter(o=>o.pl==="15D").length, p30 = list.filter(o=>o.pl==="30D").length;
+  const per = u => { const a = CAR.filter(o=>o.u===u); return a.length ? `${a.filter(o=>status[o.b]==="ex").length}/${a.length} executadas` : "plano não enviado"; };
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><span class="l">Carretas programadas</span><span class="v">${list.length}</span><span class="s">semi-reboques e reboques na semana</span></div>
+    <div class="kpi"><span class="l">Executadas</span><span class="v">${ex}/${list.length}</span>${bar({hh:list.length,exhh:ex,nxhh:nx})}<span class="s">${pct(ex,list.length)}%${nx?' · '+nx+' não executadas':''}</span></div>
+    <div class="kpi"><span class="l">Atrasadas</span><span class="v" style="color:${late?'var(--late)':'inherit'}">${late}</span><span class="s">pendentes de dias já passados</span></div>
+    <div class="kpi"><span class="l">Plano</span><span class="v">${p15} · ${p30}</span><span class="s">15 dias · 30 dias</span></div>
+    <div class="kpi"><span class="l">Por unidade</span><div class="unitk">
+      <div><span class="tag"><span class="sw cle"></span>Clementina</span><span class="s">${per("cle")}</span></div>
+      <div><span class="tag"><span class="sw qz"></span>Queiroz</span><span class="s">${per("qz")}</span></div>
+    </div></div>`;
+  const tk = todayKey();
+  const missing = (unit==="all"?["cle","qz"]:[unit]).filter(u=>!CAR.some(o=>o.u===u)).map(u=>UNOME[u]);
+  const board = DAYS.map(d=>{
+    const dl = list.filter(o=>o.d===d), dt = new Date(d+"T12:00:00");
+    const groups = [];
+    for (const o of dl){ let g = groups.find(g=>g.fe===o.fe&&g.u===o.u); if(!g){g={fe:o.fe,u:o.u,items:[]};groups.push(g);} g.items.push(o); }
+    groups.sort((a,b)=>a.u.localeCompare(b.u)||b.items.length-a.items.length);
+    const dex = dl.filter(o=>status[o.b]==="ex").length;
+    const cards = groups.map(g=>`<article class="card car">
+        <div class="ch"><div><div class="fe" style="font-size:12px;color:var(--ink)">${g.fe}</div><div class="fe">${UNOME[g.u]}</div></div>
+        <div class="hh">${g.items.length}<small>${g.items.filter(o=>status[o.b]==="ex").length}/${g.items.length} exec.</small></div></div>
+        <ul class="os">${g.items.map(o=>{ const st=stOf(o); return `<li class="${st}">
+          <div><div class="eq">${o.fr}</div><div class="m"><span>${o.mod}</span><span class="pl ${o.pl==='15D'?'p15':''}">${o.pl}</span></div></div>
+          <button class="st ${st}" id="st-${o.b}" data-b="${o.b}" ${canWrite?"":"disabled"} title="${meta[o.b]&&meta[o.b].by?(LABEL[st]+' por '+meta[o.b].by+(meta[o.b].at?' em '+meta[o.b].at:'')):''}" aria-label="Status da carreta ${o.fr}: ${LABEL[st]}">${LABEL[st]}</button></li>`;}).join("")}</ul>
+      </article>`).join("");
+    return `<section class="day ${d===tk?'is-today':''}">
+      <div class="dh"><div class="dh-top"><div><div class="wd">${WD[dt.getDay()]}</div><div class="dt">${d.slice(8)}/${d.slice(5,7)}</div></div>${d===tk?'<span class="today">Hoje</span>':''}</div>
+      <div class="nums"><span><b>${dl.length}</b> carretas</span><span><b>${dex}</b> exec.</span></div>${bar({hh:dl.length,exhh:dex,nxhh:dl.filter(o=>status[o.b]==="nx").length})}</div>
+      <div class="cards">${cards || '<div class="empty">Sem carretas programadas</div>'}</div></section>`;
+  }).join("");
+  document.getElementById("car").innerHTML = `${missing.length?`<div class="note">Plano de carretas de ${missing.join(" e ")} ainda não enviado para esta semana.</div>`:''}
+    <div class="board-scroll"><div class="board" style="--nd:${DAYS.length}">${board}</div></div>
+    <div class="note">Plano 15D = preventiva a cada 15 dias · 30D = a cada 30 dias. Toque no status para marcar.</div>`;
 }
 function renderProg(){
   const list = OS.filter(o=>unit==="all"||o.u===unit);
@@ -388,11 +445,11 @@ document.getElementById("board").addEventListener("click", async e=>{
   if (next==="pd") delete status[id]; else status[id]=next;
   render();
   if (!API_URL) return;
-  const o = OS.concat(SIS).find(x=>x.b===id), by = (document.getElementById("nome").value||"").trim();
+  const o = OS.concat(SIS, CAR).find(x=>x.b===id), by = (document.getElementById("nome").value||"").trim();
   pending.add(id);
   try {
     const r = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify({b:id, s:next, by, u:o.u==="cle"?"Clementina":"Queiroz", d:o.d, fr:o.fr, fe:o.fe, ds:o.sis?`PREVENTIVA SISTEMÁTICA – OS ${o.os} – ${o.mod}`:o.ds, hh:o.hh})});
+      body: JSON.stringify({b:id, s:next, by, u:o.u==="cle"?"Clementina":"Queiroz", d:o.d, fr:o.fr, fe:o.fe, ds:o.sis?`PREVENTIVA SISTEMÁTICA – OS ${o.os} – ${o.mod}`:o.car?`PREVENTIVA CARRETA – PLANO ${o.pl} – ${o.mod}`:o.ds, hh:o.hh})});
     const j = await r.json();
     if (!j.ok) throw new Error(j.error||"falha");
     setSync(true,"Ao vivo · salvo");
