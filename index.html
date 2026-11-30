@@ -227,8 +227,8 @@ tr.hit td:first-child{box-shadow:inset 5px 0 0 var(--hit)}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=20261130a"></script>
-<script src="dados.js?v=20261130a"></script>
+<script src="config.js?v=20261130b"></script>
+<script src="dados.js?v=20261130b"></script>
 <script>
 const RESP = {cle:"DENER", qz:"MARCIO"};
 const UNOME = {cle:"Clementina", qz:"Queiroz"};
@@ -243,9 +243,9 @@ function pickWeek(){
 function loadWeek(w){
   W = w; DAYS = w.days; SEMANA = w.label; OS = []; SIS = []; NP = []; CAR = [];
   for (const u of ["cle","qz"]) for (const l of lines(w.carr && w.carr[u])) {
-    const [d,fe,eq,mod,pl] = l.split("|");
+    const [d,fe,eq,mod,pl,os] = l.split("|");
     const doy = Math.round((new Date(d+"T12:00:00") - new Date(d.slice(0,4)+"-01-01T12:00:00"))/864e5)+1;
-    CAR.push({u,d,fe,fr:eq,mod,pl,car:true,b:"8"+(u==="cle"?"1":"2")+String(doy).padStart(3,"0")+eq.padStart(5,"0"),p:"C",ds:"PREVENTIVA CARRETA",hh:0});
+    CAR.push({u,d,fe,fr:eq,mod,pl:pl||"",os:os||"",car:true,b:"8"+(u==="cle"?"1":"2")+String(doy).padStart(3,"0")+eq.padStart(5,"0"),p:"C",ds:"PREVENTIVA CARRETA",hh:0});
   }
   for (const u of ["cle","qz"]) for (const l of lines(w.prog[u])) {
     const [d,fe,b,fr,p,ds,hh,resp] = l.split("|"); OS.push({u,d,fe,b,fr,p,ds,hh:+hh,resp:resp||RESP[u]});
@@ -352,7 +352,7 @@ function renderCar(){
     <div class="kpi"><span class="l">Carretas programadas</span><span class="v">${list.length}</span><span class="s">semi-reboques e reboques na semana</span></div>
     <div class="kpi"><span class="l">Executadas</span><span class="v">${ex}/${list.length}</span>${bar({hh:list.length,exhh:ex,nxhh:nx})}<span class="s">${pct(ex,list.length)}%${nx?' · '+nx+' não executadas':''}</span></div>
     <div class="kpi"><span class="l">Atrasadas</span><span class="v" style="color:${late?'var(--late)':'inherit'}">${late}</span><span class="s">pendentes de dias já passados</span></div>
-    <div class="kpi"><span class="l">Plano</span><span class="v">${p15} · ${p30}</span><span class="s">15 dias · 30 dias</span></div>
+    ${p15+p30?`<div class="kpi"><span class="l">Plano</span><span class="v">${p15} · ${p30}</span><span class="s">15 dias · 30 dias</span></div>`:`<div class="kpi"><span class="l">Equipamentos</span><span class="v">${new Set(list.map(o=>o.fr)).size}</span><span class="s">semi-reboques e reboques distintos</span></div>`}
     <div class="kpi"><span class="l">Por unidade</span><div class="unitk">
       <div><span class="tag"><span class="sw cle"></span>Clementina</span><span class="s">${per("cle")}</span></div>
       <div><span class="tag"><span class="sw qz"></span>Queiroz</span><span class="s">${per("qz")}</span></div>
@@ -369,7 +369,7 @@ function renderCar(){
         <div class="ch"><div><div class="fe" style="font-size:12px;color:var(--ink)">${g.fe}</div><div class="fe">${UNOME[g.u]}</div></div>
         <div class="hh">${g.items.length}<small>${g.items.filter(o=>status[o.b]==="ex").length}/${g.items.length} exec.</small></div></div>
         <ul class="os">${g.items.map(o=>{ const st=stOf(o); return `<li class="${st}">
-          <div><div class="eq">${o.fr}</div><div class="m"><span>${o.mod}</span><span class="pl ${o.pl==='15D'?'p15':''}">${o.pl}</span></div></div>
+          <div><div class="eq">${o.fr}</div><div class="m"><span>${o.mod}</span>${o.pl?`<span class="pl ${o.pl==='15D'?'p15':''}">${o.pl}</span>`:''}${o.os?`<span>OS ${o.os}</span>`:''}</div></div>
           <button class="st ${st}" id="st-${o.b}" data-b="${o.b}" ${canWrite?"":"disabled"} title="${meta[o.b]&&meta[o.b].by?(LABEL[st]+' por '+meta[o.b].by+(meta[o.b].at?' em '+meta[o.b].at:'')):''}" aria-label="Status da carreta ${o.fr}: ${LABEL[st]}">${LABEL[st]}</button></li>`;}).join("")}</ul>
       </article>`).join("");
     return `<section class="day ${d===tk?'is-today':''}">
@@ -379,7 +379,7 @@ function renderCar(){
   }).join("");
   document.getElementById("car").innerHTML = `${missing.length?`<div class="note">Plano de carretas de ${missing.join(" e ")} ainda não enviado para esta semana.</div>`:''}
     <div class="board-scroll"><div class="board" style="--nd:${DAYS.length}">${board}</div></div>
-    <div class="note">Plano 15D = preventiva a cada 15 dias · 30D = a cada 30 dias. Toque no status para marcar.</div>`;
+    <div class="note">Plano 15D = preventiva a cada 15 dias · 30D = a cada 30 dias (quando informado). Toque no status para marcar.</div>`;
 }
 function renderProg(){
   const list = OS.filter(o=>unit==="all"||o.u===unit);
@@ -449,7 +449,7 @@ document.getElementById("board").addEventListener("click", async e=>{
   pending.add(id);
   try {
     const r = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify({b:id, s:next, by, u:o.u==="cle"?"Clementina":"Queiroz", d:o.d, fr:o.fr, fe:o.fe, ds:o.sis?`PREVENTIVA SISTEMÁTICA – OS ${o.os} – ${o.mod}`:o.car?`PREVENTIVA CARRETA – PLANO ${o.pl} – ${o.mod}`:o.ds, hh:o.hh})});
+      body: JSON.stringify({b:id, s:next, by, u:o.u==="cle"?"Clementina":"Queiroz", d:o.d, fr:o.fr, fe:o.fe, ds:o.sis?`PREVENTIVA SISTEMÁTICA – OS ${o.os} – ${o.mod}`:o.car?`PREVENTIVA CARRETA – ${o.pl?'PLANO '+o.pl:'OS '+o.os} – ${o.mod}`:o.ds, hh:o.hh})});
     const j = await r.json();
     if (!j.ok) throw new Error(j.error||"falha");
     setSync(true,"Ao vivo · salvo");
