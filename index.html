@@ -227,8 +227,8 @@ tr.hit td:first-child{box-shadow:inset 5px 0 0 var(--hit)}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="config.js?v=20261111a"></script>
-<script src="dados.js?v=20261111a"></script>
+<script src="config.js?v=20261130a"></script>
+<script src="dados.js?v=20261130a"></script>
 <script>
 const RESP = {cle:"DENER", qz:"MARCIO"};
 const UNOME = {cle:"Clementina", qz:"Queiroz"};
@@ -248,7 +248,7 @@ function loadWeek(w){
     CAR.push({u,d,fe,fr:eq,mod,pl,car:true,b:"8"+(u==="cle"?"1":"2")+String(doy).padStart(3,"0")+eq.padStart(5,"0"),p:"C",ds:"PREVENTIVA CARRETA",hh:0});
   }
   for (const u of ["cle","qz"]) for (const l of lines(w.prog[u])) {
-    const [d,fe,b,fr,p,ds,hh] = l.split("|"); OS.push({u,d,fe,b,fr,p,ds,hh:+hh});
+    const [d,fe,b,fr,p,ds,hh,resp] = l.split("|"); OS.push({u,d,fe,b,fr,p,ds,hh:+hh,resp:resp||RESP[u]});
   }
   for (const u of ["cle","qz"]) for (const l of lines(w.sist && w.sist[u])) {
     const [d,fe,fr,mod,os] = l.split("|");
@@ -413,7 +413,7 @@ function renderProg(){
         <div class="ch"><div><div class="fr">Frota ${g.fr}</div><div class="fe">${g.fe}</div></div>
         <div class="hh">${gc.length?gh+' H.H':''}<small>${gc.length?gd+'/'+gc.length+' OS':''}</small>${gs?'<span class="sisb">SISTEMÁTICA</span>':''}</div></div>
         <ul class="os">${g.items.map(o=>{ const st=stOf(o); return `<li class="${st}${o.sis?' sis':''}">
-          <div><div class="d">${o.ds}</div><div class="m">${o.sis?`<span>OS ${o.os}</span><span>${o.mod}</span>`:`<span>OS ${o.b}</span><span class="pr">${o.p}</span><span>${o.hh} h</span><span>${RESP[o.u]}</span>`}</div></div>
+          <div><div class="d">${o.ds}</div><div class="m">${o.sis?`<span>OS ${o.os}</span><span>${o.mod}</span>`:`<span>OS ${o.b}</span><span class="pr">${o.p}</span><span>${o.hh} h</span><span>${o.resp||RESP[o.u]}</span>`}</div></div>
           <button class="st ${st}" id="st-${o.b}" data-b="${o.b}" ${canWrite?"":"disabled"} title="${meta[o.b]&&meta[o.b].by?(LABEL[st]+' por '+meta[o.b].by+(meta[o.b].at?' em '+meta[o.b].at:'')):''}" aria-label="Status da OS ${o.sis?o.os:o.b}: ${LABEL[st]}">${LABEL[st]}</button></li>`;}).join("")}</ul>
       </article>`;}).join("");
     return `<section class="day ${d===tk?'is-today':''}">
@@ -490,7 +490,7 @@ function renderEvo(){
     const pts = data.map((d,i)=>[cx(i), yH(d[u+"H"]), d[u+"H"]]);
     g += `<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="var(--${u}-line)" stroke-width="2.5" stroke-linejoin="round"/>`;
     pts.forEach(([x,y,v],i)=>{ g += `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--panel)" stroke="var(--${u}-line)" stroke-width="2.5"><title>Semana ${data[i].num} · ${UNOME[u]}: ${v} H.H</title></circle>`;
-      g += `<text x="${x}" y="${y-10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--${u}-line)" paint-order="stroke" stroke="var(--panel)" stroke-width="3">${v} h</text>`; });
+      g += `<text x="${x}" y="${u==='cle'?y+19:y-10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--${u}-line)" paint-order="stroke" stroke="var(--panel)" stroke-width="3">${v} h</text>`; });
   }
   document.getElementById("evo-chart").innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="OS e H.H condicionais programadas por semana e unidade" font-family="inherit">${g}</svg>`;
 }
